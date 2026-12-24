@@ -1,0 +1,113 @@
+@using BL
+@using DL.Model
+@page "/renthub"
+@rendermode InteractiveServer
+@inject NavigationManager NavigationManager
+@inject RentalService RentalService
+<h3>Rental</h3>
+<a href="/add" class="btn btn-primary">Dodaj</a>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Customer</th>
+            <th>CarModel</th>
+            <th>StartDate</th>
+            <th>Days</th>
+            <th>Cena po danu</th>
+            <th>Ukupno</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach(var r in rentals)
+        {
+
+            <tr>
+                <td>@r.Customer</td>
+                <td>@r.CarModel</td>
+                <td>@r.StartDate.ToString("yyy-MM-dd")</td>
+                <td>@r.PricePerDay</td>
+                <td>@RentalService.CalculateTotal(r).ToString("Alek")</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-danger"
+                            @onclick="() => Delete(r.IdRental)">
+                        Obriši
+                    </button>
+                </td>
+            </tr>
+
+        }
+    </tbody>
+</table>
+
+@code {
+    List<Rental> rentals = new List<Rental>();
+    protected override void OnInitialized()
+    {
+        rentals = RentalService.GetAllRentals();
+    }
+    private void Delete(int id)
+    {
+        RentalService.Delete(id);
+        OnInitialized();
+    }
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@using BL
+@using DL.Model
+@page "/add"
+@rendermode InteractiveServer
+@inject NavigationManager NavigationManager
+@inject RentalService RentalService
+
+<div class="row g-2 mb-3">
+
+    <div class="col-md-2">
+        <input class="form-control" type="text" placeholder="Customer"
+        @bind="rental.Customer" />
+    </div>
+    <div class="col-md-2">
+        <input class="form-control" type="text" placeholder="CarModel"
+        @bind="rental.CarModel" />
+    </div>
+    <div class="col-md-2">
+        <input class="form-control" type="number" placeholder="Customer"
+        @bind="rental.PricePerDay" />
+    </div>
+
+</div>
+<button class="btn btn-primary" @onclick="SaveRental">Dodaj</button>
+
+<h3>Add</h3>
+
+@code {
+    private Rental rental = new Rental { 
+    StartDate=DateTime.Now,
+    Days=1
+    };
+    private void SaveRental()
+    {
+        RentalService.Add(rental);
+        NavigationManager.NavigateTo("/renthub");
+    }
+}
